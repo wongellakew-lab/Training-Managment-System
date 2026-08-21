@@ -1,0 +1,51 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Runtime.ExceptionServices;
+using TmsApi.Infrastructure.Persistence;
+using TmsApi.Domain.Entities;
+
+namespace TmsApi.Api.Controllers;
+
+[ApiController]
+[Route("api/test")]
+public class Testcontroller(TmsDbContext context) : ControllerBase
+{
+    [HttpGet("deferred")]
+    public IActionResult TestDeferred()
+    {
+        Console.WriteLine("\n>>> STEP 1: Building the query object (no database contact)...");
+        var query = context.Students.Where(s => s.GPA >= 3.0m);
+
+        Console.WriteLine(">>> STEP 2: Appending a sorting clause...");
+        var orderedQuery = query.OrderBy(s => s.Name);
+
+        Console.WriteLine(">>> STEP 3: Materializing query into a C# List...");
+        var results = orderedQuery.ToList();
+
+        Console.WriteLine(">>> STEP 4: Materialization finished. List populated.\n");
+
+        return Ok(results);
+    }
+
+    [HttpGet("translation-fail")]
+    public IActionResult TestTranslationFail()
+    {
+        Console.WriteLine("\n>>> STEP 1: Running non-translatable query...");
+        try
+        {
+            var students = context.Students.Where(s => IsHonorRoll(s.GPA)).ToList();
+            return Ok(students);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($">>> EXCEPTION CAUGHT: {ex.Message}\n");
+            return BadRequest(new { Message = ex.Message });
+        }
+    }
+    private static bool IsHonorRoll(decimal gpa)
+    {
+        return gpa >= 3.5m;
+    }
+}

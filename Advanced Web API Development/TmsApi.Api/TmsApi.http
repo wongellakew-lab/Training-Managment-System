@@ -1,0 +1,87 @@
+@TmsApi_HostAddress = http://localhost:5103
+
+GET {{TmsApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+DELETE http://localhost:5103/test/delete/123
+
+###
+
+POST http://localhost:5103/test/duplicate
+###
+
+POST http://localhost:5103/test/enroll
+###
+
+POST http://localhost:5103/api/enrollments
+Content-Type: application/json
+
+{
+    "studentId":"S-001",
+    "courseCode":"CS-101"
+}
+
+###
+GET http://localhost:5103/api/enrollments/56e8e7e2
+
+###
+DELETE http://localhost:5103/api/enrollments/56e8e7e2
+###
+GET http://localhost:5103/test/getAll
+###
+GET http://localhost:5103/test/notfound/456
+###
+
+GET http://localhost:5103/api/assessments/results
+
+###
+GET http://localhost:5103/api/test-worker
+###
+GET http://localhost:5103/api/enrollments
+
+###
+GET http://localhost:5103/api/assessments/results
+User
+
+###
+GET http://localhost:5103/api/enrollments/a3b765bf
+
+###
+GET http://localhost:5103/api/error
+
+###
+GET http://localhost:5103/api/test/deferred
+
+###
+GET http://localhost:5103/Course
+###
+GET http://localhost:5103/Course/popular
+###
+GET http://localhost:5103/Course/CourseAverage
+###
+GET http://localhost:5103/Course/top
+###
+GET http://localhost:5103/Student
+###
+GET http://localhost:5103/Student/ActiveHighGpaStudent
+###
+GET http://localhost:5103/Student/UnenrolledStudent
+
+###
+GET http://localhost:5103/Student/PagedStudents?PageNumber=1&PageSize=2
+###
+GET http://localhost:5103/Student/bad
+###
+GET http://localhost:5103/Student/fix
+###
+GET http://localhost:5103/Student/concurrency
+###
+GET http://localhost:5103/Student/SoftDelete
+###
+GET http://localhost:5103/api/enrollments/bulk
+
+###
+GET http://localhost:5103/api/v1/courses
+###
+GET http://localhost:5103/api/v2/courses
