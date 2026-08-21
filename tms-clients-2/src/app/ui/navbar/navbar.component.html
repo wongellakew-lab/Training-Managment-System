@@ -1,0 +1,51 @@
+<header class="tms-navbar">
+  <div class="nav-brand">
+    <span class="logo-badge">TMS</span>
+    <h1>Training Management System</h1>
+  </div>
+
+  <nav class="nav-links">
+    <a routerLink="/dashboard" routerLinkActive="active">Catalog</a>
+    <a routerLink="/enrollments" routerLinkActive="active">Enrollments</a>
+    <a routerLink="/grade-submission" routerLinkActive="active">Grades</a>
+    <a routerLink="/enroll" routerLinkActive="active">Enroll Form</a>
+  </nav>
+
+  <div class="auth-bar">
+    @if (auth.currentUser(); as user) {
+      <div class="user-session">
+        <span class="user-pill">
+          <span class="dot online"></span>
+          <strong>{{ user.displayName }}</strong> ({{ user.role }})
+        </span>
+        <button class="btn btn-sm" (click)="testPostAction()">Test POST (XSRF)</button>
+      </div>
+    } @else {
+      <form class="login-form" (ngSubmit)="handleLogin()">
+        <input
+          type="text"
+          placeholder="Username"
+          [value]="username()"
+          (input)="username.set($any($event.target).value)"
+          name="username"
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          [value]="password()"
+          (input)="password.set($any($event.target).value)"
+          name="password"
+        />
+        <button class="btn btn-primary" type="submit" [disabled]="isLoggingIn()">
+          {{ isLoggingIn() ? 'Logging in...' : 'Log In' }}
+        </button>
+      </form>
+    }
+  </div>
+</header>
+
+@if (authMessage()) {
+  <div class="status-banner" [class.error]="authMessage().includes('failed')">
+    {{ authMessage() }}
+  </div>
+}
