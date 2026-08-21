@@ -1,19 +1,5 @@
-export interface Course {
-  Id: number;
-  Code: string;
-  Title: string;
-  MaxCapacity: number;
-  EnrollmentCount: number;
-}
-export interface PagedResponse<T> {
-  data: T[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-}
+import { Course } from './course.model';
+export * from './course.model';
 
 export interface CourseLink {
   href: string;

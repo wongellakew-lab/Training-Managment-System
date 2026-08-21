@@ -10,7 +10,7 @@
     <div class="error">Could not load courses. Make sure your .NET API is running.</div>
   } @else {
     <div class="grid">
-      @for (course of coursesResource.value()!; track course.Id) {
+      @for (course of coursesResource.value()!; track course.id) {
         <tms-course-card [course]="course" (enrollClicked)="handleEnroll($event)" />
       } @empty {
         <p>No courses are available this term.</p>
@@ -20,7 +20,7 @@
   <a routerLink="/enroll">Enroll</a>
   @if (selectedCourse(); as picked) {
     <p class="selection-hint" role="status">
-      Last enrollment request: <strong>{{ picked.Title }}</strong> ({{ picked.Code }})
+      Last enrollment request: <strong>{{ picked.title }}</strong> ({{ picked.code }})
     </p>
   }
 </div>

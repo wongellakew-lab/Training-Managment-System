@@ -33,6 +33,6 @@ export class StudentDashboardComponent {
 
   handleEnroll(course: Course) {
     this.selectedCourse.set(course);
-    console.log('Enrollment requested for:', course.Title);
+    console.log('Enrollment requested for:', course.title);
   }
 }
