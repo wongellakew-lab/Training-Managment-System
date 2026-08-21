@@ -282,6 +282,22 @@ builder.Services.AddOpenTelemetry()
                 .AddRuntimeInstrumentation()
                 .AddOtlpExporter());
 
+var allowedOrigins = builder.Configuration
+    .GetSection("AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:4200"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("TmsClient", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()
+            .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+    });
+});
+
 builder.Services.AddAutoMapper(typeof(Program));
 var app = builder.Build();
 
@@ -327,6 +343,7 @@ app.UseStatusCodePages();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseCors("TmsClient");
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("live")
