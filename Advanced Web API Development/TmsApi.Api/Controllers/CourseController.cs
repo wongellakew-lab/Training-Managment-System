@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TmsApi.Domain.Entities;
 using TmsApi.Application.DTOs;
 using TmsApi.Application.Interfaces;
+using TmsApi.Infrastructure.Persistence;
 
 namespace TmsApi.Api.Controllers;
 
@@ -88,4 +90,30 @@ public class CourseController(ICourseService CourseService, LinkGenerator linkGe
         var result = await CourseService.GetCoursesAsync(request, ct);
         return Ok(result);
     }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteCourse(int id, [FromServices] TmsDbContext dbContext, CancellationToken ct)
+    {
+        var course = await dbContext.Courses.Include(c => c.Enrollments).FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (course is null) return NotFound();
+
+        if (course.Enrollments.Count != 0)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Cannot delete course",
+                Detail = "Cannot delete course: active student enrollments exist.",
+                Status = StatusCodes.Status409Conflict,
+                Type = "https://tms.local/errors/conflict"
+            });
+        }
+
+        dbContext.Courses.Remove(course);
+        await dbContext.SaveChangesAsync(ct);
+        return NoContent();
+    }
 }
+

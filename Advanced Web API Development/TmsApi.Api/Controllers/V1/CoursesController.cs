@@ -49,4 +49,29 @@ public class CoursesController(TmsDbContext context) : ControllerBase
             hasPrevious = page > 1
         });
     }
-}
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> DeleteCourse(int id, CancellationToken ct)
+    {
+        var course = await context.Courses.Include(c => c.Enrollments).FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (course is null) return NotFound();
+
+        if (course.Enrollments.Count != 0)
+        {
+            return Conflict(new ProblemDetails
+            {
+                Title = "Cannot delete course",
+                Detail = "Cannot delete course: active student enrollments exist.",
+                Status = StatusCodes.Status409Conflict,
+                Type = "https://tms.local/errors/conflict"
+            });
+        }
+
+        context.Courses.Remove(course);
+        await context.SaveChangesAsync(ct);
+        return NoContent();
+    }
+}

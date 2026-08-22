@@ -327,7 +327,7 @@ app.MapPost("/fake/certificates", async () =>
     return Results.Ok(new { Status = "issued", Attempt = n });
 }).WithTags("lab-fixtures");
 
-app.MapHub<TmsHub>("/hubs/tms");
+app.MapHub<TmsHub>("/hubs/tms").RequireCors("TmsClient");
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
