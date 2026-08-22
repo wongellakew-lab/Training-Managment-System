@@ -22,4 +22,11 @@ public class StudentService : IStudentService
         var list = await dbContext.Students.ToListAsync();
         return list;
     }
+
+    public async Task<Student?> GetStudentByUserIdAsync(string userId)
+    {
+        return await dbContext.Students
+            .Include(s => s.Enrollments)
+            .FirstOrDefaultAsync(s => s.UserId == userId);
+    }
 }

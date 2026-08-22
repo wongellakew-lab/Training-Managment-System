@@ -9,6 +9,7 @@ public class Student
     public bool IsActive { get; set; }
     public uint Version { get; set; }
     public bool IsDeleted { get; set; }
+    public string? UserId { get; set; }
 
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();

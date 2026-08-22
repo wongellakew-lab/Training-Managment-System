@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TmsApi.Domain.Entities;
+using TmsApi.Infrastructure.Identity;
 
 namespace TmsApi.Infrastructure.Persistence;
 
@@ -29,6 +30,11 @@ public class StudentConfiguration : IEntityTypeConfiguration<Student>
               builder.HasMany(s => s.Enrollments)
                      .WithOne(e => e.Student)
                      .HasForeignKey(e => e.StudentId)
+                     .OnDelete(DeleteBehavior.Restrict);
+
+              builder.HasOne<TmsUser>()
+                     .WithOne(u => u.Student)
+                     .HasForeignKey<Student>(s => s.UserId)
                      .OnDelete(DeleteBehavior.Restrict);
 
               builder.Property(s => s.Version).IsRowVersion();
