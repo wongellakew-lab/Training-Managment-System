@@ -24,5 +24,9 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
+  if (authService.userRoles().includes('Instructor')) {
+    return router.createUrlTree(['/instructor']);
+  }
+
   return router.createUrlTree(['/dashboard']);
 };

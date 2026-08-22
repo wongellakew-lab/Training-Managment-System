@@ -4,13 +4,46 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 export interface TmsUser {
+  userId?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
   displayName: string;
-  role: string;
+  roles: string[];
+  role?: string;
+  studentId?: number | null;
+  instructorId?: number | null;
 }
 
 export interface LoginRequest {
-  username: string;
+  username?: string;
+  email?: string;
   password: string;
+}
+
+export interface RegisterStudentRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  registrationNumber?: string;
+}
+
+export interface RegisterInstructorRequest {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  department?: string;
+  employeeNumber?: string;
+}
+
+export interface RegistrationResponse {
+  message: string;
+  userId: string;
+  studentId?: number;
+  instructorId?: number;
+  role: string;
 }
 
 const STORAGE_KEY = 'tms_current_user';
@@ -29,8 +62,20 @@ export class AuthService {
   readonly errorMessage = signal<string | null>(null);
 
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
-  readonly userRole = computed(() => this.currentUser()?.role ?? '');
+  readonly userRoles = computed(() => this.currentUser()?.roles ?? []);
+  readonly userRole = computed(() => {
+    const user = this.currentUser();
+    if (!user) return '';
+    if (user.role) return user.role;
+    if (user.roles && user.roles.length > 0) return user.roles[0];
+    return 'Student';
+  });
   readonly displayName = computed(() => this.currentUser()?.displayName ?? '');
+  readonly studentId = computed(() => this.currentUser()?.studentId ?? null);
+  readonly instructorId = computed(() => this.currentUser()?.instructorId ?? null);
+  readonly isStudent = computed(() => this.userRoles().includes('Student') || !!this.studentId());
+  readonly isInstructor = computed(() => this.userRoles().includes('Instructor') || !!this.instructorId());
+  readonly isAdmin = computed(() => this.userRoles().includes('Admin'));
 
   constructor() {
     if (this.currentUser()) {
@@ -39,22 +84,78 @@ export class AuthService {
   }
 
   hasRole(role: string): boolean {
-    const user = this.currentUser();
-    return user?.role === role || user?.role === 'Admin';
+    const roles = this.userRoles();
+    return roles.includes(role) || roles.includes('Admin');
   }
 
-  
   async login(credentials: LoginRequest): Promise<TmsUser> {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
+    const payload = {
+      email: credentials.email || credentials.username || '',
+      password: credentials.password,
+    };
+
     try {
-      const user = await firstValueFrom(
-        this.http.post<TmsUser>(`${this.authBaseUrl}/login`, credentials)
+      const response = await firstValueFrom(
+        this.http.post<any>(`${this.authBaseUrl}/login`, payload)
       );
+
+      const user: TmsUser = {
+        userId: response.userId,
+        email: response.email,
+        firstName: response.firstName,
+        lastName: response.lastName,
+        displayName:
+          response.displayName ||
+          `${response.firstName || ''} ${response.lastName || ''}`.trim() ||
+          response.email ||
+          'User',
+        roles: Array.isArray(response.roles) ? response.roles : [response.role || 'Student'],
+        role: Array.isArray(response.roles) && response.roles.length > 0 ? response.roles[0] : (response.role || 'Student'),
+        studentId: response.studentId ?? null,
+        instructorId: response.instructorId ?? null,
+      };
 
       this.setUser(user);
       return user;
+    } catch (err) {
+      const message = this.extractErrorMessage(err);
+      this.errorMessage.set(message);
+      throw new Error(message);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async registerStudent(request: RegisterStudentRequest): Promise<RegistrationResponse> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      const response = await firstValueFrom(
+        this.http.post<RegistrationResponse>(`${this.authBaseUrl}/register-student`, request)
+      );
+      return response;
+    } catch (err) {
+      const message = this.extractErrorMessage(err);
+      this.errorMessage.set(message);
+      throw new Error(message);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async registerInstructor(request: RegisterInstructorRequest): Promise<RegistrationResponse> {
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      const response = await firstValueFrom(
+        this.http.post<RegistrationResponse>(`${this.authBaseUrl}/register-instructor`, request)
+      );
+      return response;
     } catch (err) {
       const message = this.extractErrorMessage(err);
       this.errorMessage.set(message);
@@ -76,9 +177,24 @@ export class AuthService {
 
   async checkSession(): Promise<boolean> {
     try {
-      const user = await firstValueFrom(
-        this.http.get<TmsUser>(`${this.authBaseUrl}/me`)
+      const response = await firstValueFrom(
+        this.http.get<any>(`${this.authBaseUrl}/me`)
       );
+      const user: TmsUser = {
+        userId: response.userId,
+        email: response.email,
+        firstName: response.firstName,
+        lastName: response.lastName,
+        displayName:
+          response.displayName ||
+          `${response.firstName || ''} ${response.lastName || ''}`.trim() ||
+          response.email ||
+          'User',
+        roles: Array.isArray(response.roles) ? response.roles : [response.role || 'Student'],
+        role: Array.isArray(response.roles) && response.roles.length > 0 ? response.roles[0] : (response.role || 'Student'),
+        studentId: response.studentId ?? null,
+        instructorId: response.instructorId ?? null,
+      };
       this.setUser(user);
       return true;
     } catch {
@@ -110,18 +226,28 @@ export class AuthService {
 
   private extractErrorMessage(err: unknown): string {
     if (err instanceof HttpErrorResponse) {
+      if (err.status === 423) {
+        return err.error?.detail || 'Account is locked out due to multiple failed attempts. Please try again later.';
+      }
       if (err.status === 401) {
-        return err.error?.detail || 'Invalid username or password. Please try again.';
+        return err.error?.detail || 'Invalid email or password. Please try again.';
+      }
+      if (err.status === 400) {
+        if (err.error?.errors && Array.isArray(err.error.errors)) {
+          return err.error.errors.join(' ');
+        }
+        return err.error?.detail || err.error?.message || 'Invalid registration or login details.';
       }
       if (err.status === 0) {
         return 'Cannot connect to backend server. Please verify the API is running.';
       }
-      return err.error?.detail || err.error?.message || `Login failed (Status ${err.status})`;
+      return err.error?.detail || err.error?.message || `Operation failed (Status ${err.status})`;
     }
     if (err instanceof Error) {
       return err.message;
     }
-    return 'An unexpected error occurred during login.';
+    return 'An unexpected error occurred.';
   }
 }
+
 

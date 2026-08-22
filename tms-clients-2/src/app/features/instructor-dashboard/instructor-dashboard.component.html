@@ -1,14 +1,27 @@
 <div class="dashboard-header">
-  <h1>Instructor Command Center</h1>
-  <div class="kpi-row">
-    <div class="kpi-card">
-      <span class="kpi-value">{{ store.entities().length }}</span>
-      <span class="kpi-label">Total Enrollments</span>
+  <div class="instructor-greeting-box">
+    <div class="greeting-row">
+      <h1>Instructor Command Center</h1>
+      <span class="role-badge">{{ userRole() }}</span>
     </div>
-    <div class="kpi-card pending">
-      <span class="kpi-value">{{ store.pendingCount() }}</span>
-      <span class="kpi-label">Pending Approval</span>
-    </div>
+    <p class="greeting-subtitle">Welcome, <strong>{{ instructorName() }}</strong>. Review course enrollments and real-time statistics.</p>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn btn-outline-danger" (click)="handleLogout()" title="Log out from instructor account">
+      <span>🚪 Log Out</span>
+    </button>
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-card">
+    <span class="kpi-value">{{ store.entities().length }}</span>
+    <span class="kpi-label">Total Enrollments</span>
+  </div>
+  <div class="kpi-card pending">
+    <span class="kpi-value">{{ store.pendingCount() }}</span>
+    <span class="kpi-label">Pending Approval</span>
   </div>
 </div>
 

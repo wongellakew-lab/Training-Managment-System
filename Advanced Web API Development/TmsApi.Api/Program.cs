@@ -166,7 +166,7 @@ builder.Services.AddDbContext<TmsDbContext>(options =>
 builder.Services.AddIdentityCore<TmsUser>(options =>
 {
     // Enterprise Password Policy
-    options.Password.RequiredLength = 12;
+    options.Password.RequiredLength = 8;
     options.Password.RequireUppercase = true;
     options.Password.RequireDigit = true;
     options.Password.RequireNonAlphanumeric = true;

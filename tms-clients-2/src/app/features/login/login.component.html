@@ -4,43 +4,80 @@
       <div class="brand-badge">
         <span class="badge-icon">🎓</span>
       </div>
-      <h1 class="login-title">Sign In to TMS</h1>
-      <p class="login-subtitle">Access your training management dashboard</p>
+      <h1 class="login-title">
+        {{ mode() === 'login' ? 'Sign In to TMS' : 'Create TMS Account' }}
+      </h1>
+      <p class="login-subtitle">
+        {{ mode() === 'login' ? 'Access your training management dashboard' : 'Join as a Student or Instructor' }}
+      </p>
     </header>
 
+    <!-- Mode Toggle Tabs -->
+    <div class="auth-tabs" role="tablist">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="mode() === 'login'"
+        (click)="setMode('login')"
+        role="tab"
+        [attr.aria-selected]="mode() === 'login'"
+      >
+        Sign In
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="mode() === 'register'"
+        (click)="setMode('register')"
+        role="tab"
+        [attr.aria-selected]="mode() === 'register'"
+      >
+        Register
+      </button>
+    </div>
+
+    <!-- Error Alert -->
     @if (errorMessage()) {
     <div class="alert alert-danger" role="alert" aria-live="assertive">
       <span class="alert-icon">⚠️</span>
       <div class="alert-content">
-        <strong>Authentication Error</strong>
+        <strong>Error</strong>
         <p>{{ errorMessage() }}</p>
       </div>
     </div>
     }
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-      <!-- Username Field -->
+    <!-- Success Alert -->
+    @if (successMessage()) {
+    <div class="alert alert-success" role="alert" aria-live="assertive">
+      <span class="alert-icon">✅</span>
+      <div class="alert-content">
+        <strong>Success</strong>
+        <p>{{ successMessage() }}</p>
+      </div>
+    </div>
+    }
+
+    <!-- ==================== SIGN IN FORM ==================== -->
+    @if (mode() === 'login') {
+    <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" novalidate>
+      <!-- Username or Email Field -->
       <div class="form-group">
-        <label for="username">Username or Email</label>
+        <label for="username">Email or Username</label>
         <div class="input-wrapper" [class.is-invalid]="usernameControl?.invalid && usernameControl?.touched">
           <span class="input-icon">👤</span>
           <input
             id="username"
             type="text"
             formControlName="username"
-            placeholder="Enter your username"
+            placeholder="Enter your email or username"
             autocomplete="username"
             [attr.aria-invalid]="usernameControl?.invalid && usernameControl?.touched"
           />
         </div>
         @if (usernameControl?.invalid && usernameControl?.touched) {
         <div class="field-error">
-          @if (usernameControl?.errors?.['required']) {
-          <span>Username is required.</span>
-          }
-          @if (usernameControl?.errors?.['minlength']) {
-          <span>Username must be at least 3 characters.</span>
-          }
+          <span>Email or username is required.</span>
         </div>
         }
       </div>
@@ -72,22 +109,22 @@
         </div>
         @if (passwordControl?.invalid && passwordControl?.touched) {
         <div class="field-error">
-          @if (passwordControl?.errors?.['required']) {
           <span>Password is required.</span>
-          }
-          @if (passwordControl?.errors?.['minlength']) {
-          <span>Password must be at least 6 characters.</span>
-          }
         </div>
         }
       </div>
 
       <!-- Quick Demo Credentials Helper -->
       <div class="demo-box">
-        <span class="demo-text">Testing demo credentials:</span>
-        <button type="button" class="btn-demo" (click)="fillDemoCredentials()">
-          Fill: <code>admin / Password123!</code>
-        </button>
+        <span class="demo-text">Quick fills:</span>
+        <div class="demo-actions">
+          <button type="button" class="btn-demo" (click)="fillDemoCredentials('Student')">
+            Student
+          </button>
+          <button type="button" class="btn-demo" (click)="fillDemoCredentials('Instructor')">
+            Instructor
+          </button>
+        </div>
       </div>
 
       <!-- Submit Button -->
@@ -105,5 +142,183 @@
         }
       </button>
     </form>
+    }
+
+    <!-- ==================== REGISTER FORM ==================== -->
+    @if (mode() === 'register') {
+    <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()" novalidate>
+      <!-- Role Selection -->
+      <div class="role-selector">
+        <label class="section-label">I want to register as:</label>
+        <div class="role-pills">
+          <button
+            type="button"
+            class="role-pill"
+            [class.selected]="registerRole() === 'Student'"
+            (click)="setRegisterRole('Student')"
+          >
+            <span>👨‍🎓</span> Student
+          </button>
+          <button
+            type="button"
+            class="role-pill"
+            [class.selected]="registerRole() === 'Instructor'"
+            (click)="setRegisterRole('Instructor')"
+          >
+            <span>👨‍🏫</span> Instructor
+          </button>
+        </div>
+      </div>
+
+      <!-- Name Fields Row -->
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="firstName">First Name</label>
+          <div class="input-wrapper" [class.is-invalid]="regFirstNameControl?.invalid && regFirstNameControl?.touched">
+            <input
+              id="firstName"
+              type="text"
+              formControlName="firstName"
+              placeholder="e.g. John"
+            />
+          </div>
+          @if (regFirstNameControl?.invalid && regFirstNameControl?.touched) {
+          <div class="field-error">
+            <span>First name is required.</span>
+          </div>
+          }
+        </div>
+
+        <div class="form-group flex-1">
+          <label for="lastName">Last Name</label>
+          <div class="input-wrapper" [class.is-invalid]="regLastNameControl?.invalid && regLastNameControl?.touched">
+            <input
+              id="lastName"
+              type="text"
+              formControlName="lastName"
+              placeholder="e.g. Doe"
+            />
+          </div>
+          @if (regLastNameControl?.invalid && regLastNameControl?.touched) {
+          <div class="field-error">
+            <span>Last name is required.</span>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="regEmail">Email Address</label>
+        <div class="input-wrapper" [class.is-invalid]="regEmailControl?.invalid && regEmailControl?.touched">
+          <span class="input-icon">✉️</span>
+          <input
+            id="regEmail"
+            type="email"
+            formControlName="email"
+            placeholder="e.g. name@domain.edu"
+          />
+        </div>
+        @if (regEmailControl?.invalid && regEmailControl?.touched) {
+        <div class="field-error">
+          @if (regEmailControl?.errors?.['required']) {
+          <span>Email is required.</span>
+          }
+          @if (regEmailControl?.errors?.['email']) {
+          <span>Enter a valid email address.</span>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Password Field (Enterprise Policy: 8+ chars) -->
+      <div class="form-group">
+        <label for="regPassword">Password <small>(min 8 chars, digit, uppercase, symbol)</small></label>
+        <div class="input-wrapper" [class.is-invalid]="regPasswordControl?.invalid && regPasswordControl?.touched">
+          <span class="input-icon">🔒</span>
+          <input
+            id="regPassword"
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="e.g. StrongPass123!"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [title]="hidePassword() ? 'Show password' : 'Hide password'"
+          >
+            {{ hidePassword() ? '👁️' : '🙈' }}
+          </button>
+        </div>
+        @if (regPasswordControl?.invalid && regPasswordControl?.touched) {
+        <div class="field-error">
+          <span>Password must be at least 8 characters.</span>
+        </div>
+        }
+      </div>
+
+      <!-- Role-Specific Optional Fields -->
+      @if (registerRole() === 'Student') {
+      <div class="form-group">
+        <label for="registrationNumber">Registration Number <small class="text-muted">(Optional)</small></label>
+        <div class="input-wrapper">
+          <span class="input-icon">🪪</span>
+          <input
+            id="registrationNumber"
+            type="text"
+            formControlName="registrationNumber"
+            placeholder="e.g. STU-2026-001"
+          />
+        </div>
+      </div>
+      }
+
+      @if (registerRole() === 'Instructor') {
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label for="department">Department <small class="text-muted">(Optional)</small></label>
+          <div class="input-wrapper">
+            <span class="input-icon">🏛️</span>
+            <input
+              id="department"
+              type="text"
+              formControlName="department"
+              placeholder="e.g. Engineering"
+            />
+          </div>
+        </div>
+        <div class="form-group flex-1">
+          <label for="employeeNumber">Employee # <small class="text-muted">(Optional)</small></label>
+          <div class="input-wrapper">
+            <span class="input-icon">🪪</span>
+            <input
+              id="employeeNumber"
+              type="text"
+              formControlName="employeeNumber"
+              placeholder="e.g. INS-101"
+            />
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Register Submit Button -->
+      <button
+        type="submit"
+        class="btn btn-primary btn-submit"
+        [disabled]="isSubmitting() || registerForm.invalid"
+      >
+        @if (isSubmitting()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Registering...</span>
+        } @else {
+        <span>Complete Registration</span>
+        <span class="arrow-icon">→</span>
+        }
+      </button>
+    </form>
+    }
   </div>
 </div>
+

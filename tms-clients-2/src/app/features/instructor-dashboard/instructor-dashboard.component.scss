@@ -1,10 +1,62 @@
 .dashboard-header {
   padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  .greeting-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+    }
+
+    .role-badge {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  .greeting-subtitle {
+    margin: 0.35rem 0 0 0;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
 }
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #ef4444;
+    color: #ffffff;
+  }
+}
+
 .kpi-row {
   display: flex;
   gap: 1.5rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
+  padding: 0 1.5rem;
 }
 .kpi-card {
   padding: 1rem 1.5rem;

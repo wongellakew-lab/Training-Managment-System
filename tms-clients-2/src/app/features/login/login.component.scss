@@ -24,7 +24,7 @@
 
 .card-header {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 
   .brand-badge {
     display: inline-flex;
@@ -34,7 +34,7 @@
     height: 56px;
     background: linear-gradient(135deg, #7b1fa2, #e91e63);
     border-radius: 16px;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     box-shadow: 0 4px 12px rgba(123, 31, 162, 0.3);
 
     .badge-icon {
@@ -43,8 +43,8 @@
   }
 
   .login-title {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.6rem;
+    margin: 0 0 0.4rem 0;
+    font-size: 1.5rem;
     font-weight: 700;
     color: #1e293b;
     letter-spacing: -0.02em;
@@ -52,8 +52,124 @@
 
   .login-subtitle {
     margin: 0;
-    font-size: 0.925rem;
+    font-size: 0.9rem;
     color: #64748b;
+  }
+}
+
+.auth-tabs {
+  display: flex;
+  background-color: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &.active {
+      background-color: #ffffff;
+      color: #7b1fa2;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    &:hover:not(.active) {
+      color: #1e293b;
+    }
+  }
+}
+
+.alert-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  padding: 0.875rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  animation: fadeIn 0.3s ease;
+
+  .alert-icon {
+    font-size: 1.1rem;
+  }
+
+  .alert-content {
+    strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.4;
+    }
+  }
+}
+
+.role-selector {
+  margin-bottom: 1.25rem;
+
+  .section-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.5rem;
+  }
+
+  .role-pills {
+    display: flex;
+    gap: 0.75rem;
+
+    .role-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &.selected {
+        border-color: #7b1fa2;
+        background: rgba(123, 31, 162, 0.06);
+        color: #7b1fa2;
+      }
+
+      &:hover:not(.selected) {
+        border-color: #94a3b8;
+        background: #f1f5f9;
+      }
+    }
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 0.75rem;
+
+  .flex-1 {
+    flex: 1;
   }
 }
 
