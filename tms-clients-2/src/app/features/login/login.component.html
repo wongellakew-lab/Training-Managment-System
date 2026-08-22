@@ -1,0 +1,109 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <header class="card-header">
+      <div class="brand-badge">
+        <span class="badge-icon">🎓</span>
+      </div>
+      <h1 class="login-title">Sign In to TMS</h1>
+      <p class="login-subtitle">Access your training management dashboard</p>
+    </header>
+
+    @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert" aria-live="assertive">
+      <span class="alert-icon">⚠️</span>
+      <div class="alert-content">
+        <strong>Authentication Error</strong>
+        <p>{{ errorMessage() }}</p>
+      </div>
+    </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Username Field -->
+      <div class="form-group">
+        <label for="username">Username or Email</label>
+        <div class="input-wrapper" [class.is-invalid]="usernameControl?.invalid && usernameControl?.touched">
+          <span class="input-icon">👤</span>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+            [attr.aria-invalid]="usernameControl?.invalid && usernameControl?.touched"
+          />
+        </div>
+        @if (usernameControl?.invalid && usernameControl?.touched) {
+        <div class="field-error">
+          @if (usernameControl?.errors?.['required']) {
+          <span>Username is required.</span>
+          }
+          @if (usernameControl?.errors?.['minlength']) {
+          <span>Username must be at least 3 characters.</span>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="password">Password</label>
+        </div>
+        <div class="input-wrapper" [class.is-invalid]="passwordControl?.invalid && passwordControl?.touched">
+          <span class="input-icon">🔒</span>
+          <input
+            id="password"
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            [attr.aria-invalid]="passwordControl?.invalid && passwordControl?.touched"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [title]="hidePassword() ? 'Show password' : 'Hide password'"
+            aria-label="Toggle password visibility"
+          >
+            {{ hidePassword() ? '👁️' : '🙈' }}
+          </button>
+        </div>
+        @if (passwordControl?.invalid && passwordControl?.touched) {
+        <div class="field-error">
+          @if (passwordControl?.errors?.['required']) {
+          <span>Password is required.</span>
+          }
+          @if (passwordControl?.errors?.['minlength']) {
+          <span>Password must be at least 6 characters.</span>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Quick Demo Credentials Helper -->
+      <div class="demo-box">
+        <span class="demo-text">Testing demo credentials:</span>
+        <button type="button" class="btn-demo" (click)="fillDemoCredentials()">
+          Fill: <code>admin / Password123!</code>
+        </button>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="btn btn-primary btn-submit"
+        [disabled]="isSubmitting() || loginForm.invalid"
+      >
+        @if (isSubmitting()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Authenticating...</span>
+        } @else {
+        <span>Sign In</span>
+        <span class="arrow-icon">→</span>
+        }
+      </button>
+    </form>
+  </div>
+</div>

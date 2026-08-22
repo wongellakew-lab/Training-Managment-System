@@ -15,8 +15,8 @@
     gap: 0.75rem;
 
     .logo-badge {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #0f172a;
+      background: linear-gradient(135deg, #7b1fa2, #e91e63);
+      color: #ffffff;
       font-weight: 800;
       padding: 0.25rem 0.5rem;
       border-radius: 6px;
@@ -49,7 +49,7 @@
       }
 
       &.active {
-        color: #38bdf8;
+        color: #e879f9;
         background-color: #1e293b;
         font-weight: 600;
       }
@@ -87,25 +87,11 @@
             box-shadow: 0 0 8px #22c55e;
           }
         }
-      }
-    }
 
-    .login-form {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      input {
-        background-color: #1e293b;
-        border: 1px solid #475569;
-        color: #f8fafc;
-        padding: 0.4rem 0.65rem;
-        border-radius: 6px;
-        font-size: 0.85rem;
-        outline: none;
-
-        &:focus {
-          border-color: #38bdf8;
+        .role-tag {
+          color: #c084fc;
+          font-size: 0.775rem;
+          font-weight: 600;
         }
       }
     }
@@ -117,44 +103,37 @@
       font-weight: 600;
       cursor: pointer;
       border: none;
-      transition: background-color 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
 
       &.btn-primary {
-        background-color: #38bdf8;
-        color: #0f172a;
+        background: linear-gradient(135deg, #7b1fa2, #9c27b0);
+        color: #ffffff;
 
         &:hover {
-          background-color: #7dd3fc;
-        }
-
-        &:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
+          background: linear-gradient(135deg, #6a1b9a, #8e24aa);
+          transform: translateY(-1px);
         }
       }
 
       &.btn-sm {
+        padding: 0.35rem 0.75rem;
+      }
+
+      &.btn-logout {
         background-color: #334155;
         color: #f8fafc;
+        border: 1px solid #475569;
 
         &:hover {
-          background-color: #475569;
+          background-color: #ef4444;
+          border-color: #dc2626;
+          color: #ffffff;
         }
       }
     }
-  }
-}
-
-.status-banner {
-  background-color: #064e3b;
-  color: #6ee7b7;
-  padding: 0.5rem 1.5rem;
-  font-size: 0.875rem;
-  border-bottom: 1px solid #047857;
-
-  &.error {
-    background-color: #7f1d1d;
-    color: #fca5a5;
-    border-bottom-color: #b91c1c;
   }
 }

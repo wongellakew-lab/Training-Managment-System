@@ -4,6 +4,7 @@ import { Course } from '../../models/course.models';
 import { RouterLink } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CourseService } from '../../services/course.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-student-dashboard',
@@ -14,8 +15,15 @@ import { CourseService } from '../../services/course.service';
 })
 export class StudentDashboardComponent {
   private api = inject(CourseService);
+  public auth = inject(AuthService);
 
-  studentName = signal('Liya Kebede');
+  studentName = computed(
+    () => this.auth.displayName() || 'Liya Kebede'
+  );
+  userRole = computed(
+    () => this.auth.userRole() || 'Student'
+  );
+
   earnedCredits = signal(45);
   graduationStatus = computed(() =>
     this.earnedCredits() >= 120 ? 'Eligible for Graduation' : 'In Progress',
@@ -35,4 +43,9 @@ export class StudentDashboardComponent {
     this.selectedCourse.set(course);
     console.log('Enrollment requested for:', course.title);
   }
+
+  handleLogout(): void {
+    this.auth.logout();
+  }
 }
+

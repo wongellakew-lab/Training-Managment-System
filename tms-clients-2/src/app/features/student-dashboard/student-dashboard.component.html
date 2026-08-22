@@ -1,26 +1,106 @@
-<div class="dashboard">
-  <h1>Welcome {{ studentName() }}</h1>
-  <p>Credits Earned: {{ earnedCredits() }}</p>
-  <p>Graduation Status: {{ graduationStatus() }}</p>
-  <button (click)="registerForClass()">Register for a Class (+3 credits)</button>
-  <h2>Course Catalog</h2>
-  @if (coursesResource.isLoading()) {
-    <div class="spinner">Fetching courses from the server...</div>
-  } @else if (coursesResource.error()) {
-    <div class="error">Could not load courses. Make sure your .NET API is running.</div>
-  } @else {
-    <div class="grid">
+<div class="dashboard-container">
+  <!-- Top Welcome Header & Actions -->
+  <header class="dashboard-header">
+    <div class="user-greeting">
+      <div class="avatar-badge">
+        <span>👤</span>
+      </div>
+      <div>
+        <div class="greeting-row">
+          <h1>Welcome, {{ studentName() }}</h1>
+          <span class="role-badge">{{ userRole() }}</span>
+        </div>
+        <p class="greeting-subtitle">Here is your training progress and active course catalog.</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-outline-danger" (click)="handleLogout()" title="Log out from this account">
+        <span class="logout-icon">🚪</span>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Key Statistics Grid -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon-wrapper credits">
+        <span>📚</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Credits Earned</span>
+        <strong class="stat-value">{{ earnedCredits() }}</strong>
+        <span class="stat-hint">Target: 120 credits</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-wrapper status">
+        <span>🎓</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Graduation Status</span>
+        <strong class="stat-value" [class.eligible]="graduationStatus() === 'Eligible for Graduation'">
+          {{ graduationStatus() }}
+        </strong>
+        <span class="stat-hint">{{ 120 - earnedCredits() > 0 ? (120 - earnedCredits()) + ' credits remaining' : 'Ready to graduate!' }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card action-card">
+      <div class="stat-icon-wrapper register">
+        <span>⚡</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Fast Action</span>
+        <button class="btn btn-primary btn-sm" (click)="registerForClass()">
+          +3 Credits Simulator
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Course Catalog Section -->
+  <section class="catalog-section">
+    <div class="section-header">
+      <div>
+        <h2>Available Course Catalog</h2>
+        <p class="section-desc">Browse through available programs and register directly.</p>
+      </div>
+      <a routerLink="/enroll" class="btn btn-secondary">
+        <span>Enrollment Form</span>
+        <span>→</span>
+      </a>
+    </div>
+
+    @if (coursesResource.isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Fetching courses from the server...</p>
+    </div>
+    } @else if (coursesResource.error()) {
+    <div class="error-state">
+      <span class="error-icon">⚠️</span>
+      <p>Could not load courses. Make sure your .NET API is running at <code>http://localhost:5103</code>.</p>
+    </div>
+    } @else {
+    <div class="course-grid">
       @for (course of coursesResource.value()!; track course.id) {
-        <tms-course-card [course]="course" (enrollClicked)="handleEnroll($event)" />
+      <tms-course-card [course]="course" (enrollClicked)="handleEnroll($event)" />
       } @empty {
+      <div class="empty-state">
         <p>No courses are available this term.</p>
+      </div>
       }
     </div>
-  }
-  <a routerLink="/enroll">Enroll</a>
-  @if (selectedCourse(); as picked) {
-    <p class="selection-hint" role="status">
-      Last enrollment request: <strong>{{ picked.title }}</strong> ({{ picked.code }})
-    </p>
-  }
+    }
+
+    @if (selectedCourse(); as picked) {
+    <div class="selection-banner" role="status">
+      <span class="banner-icon">✓</span>
+      <span>Last enrollment request: <strong>{{ picked.title }}</strong> (<code>{{ picked.code }}</code>)</span>
+    </div>
+    }
+  </section>
 </div>
