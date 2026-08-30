@@ -71,5 +71,8 @@ export const EnrollmentStore = signalStore(
         ),
       ),
     ),
+    seed(entities: Enrollment[]) {
+      patchState(store, setAllEntities(entities));
+    },
   })),
 );
