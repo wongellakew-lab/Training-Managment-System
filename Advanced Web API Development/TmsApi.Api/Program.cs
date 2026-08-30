@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TmsApi.Api.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 using Microsoft.EntityFrameworkCore;
@@ -159,6 +161,13 @@ builder.Services.AddRateLimiter(options =>
         opt.QueueLimit = 2;
     });
 
+    options.AddFixedWindowLimiter("AuthLimiter", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+
 });
 
 builder.Services.AddDbContext<TmsDbContext>(options =>
@@ -214,7 +223,11 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("CanEditCourse", policy =>
+        policy.Requirements.Add(new CourseInstructorRequirement()));
+
+builder.Services.AddSingleton<IAuthorizationHandler, CourseInstructorHandler>();
 
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
@@ -385,6 +398,15 @@ if (app.Environment.IsDevelopment())
         .AddDocument("v2", "API Version 2.0");
     });
 }
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+    context.Response.Headers.Append("X-Frame-Options", "DENY");
+    context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
+    context.Response.Headers.Append("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';");
+    await next();
+});
 
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<V1DeprecationMiddleware>();

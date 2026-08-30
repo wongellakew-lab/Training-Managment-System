@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guard';
+import { roleGuard } from './guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -17,6 +18,21 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'admin/courses',
+    loadComponent: () =>
+      import('./features/admin-course-list/admin-course-list.component').then(
+        (m) => m.AdminCourseListComponent,
+      ),
+    canActivate: [roleGuard('Admin')],
+  },
+  {
+    path: 'unauthorized',
+    loadComponent: () =>
+      import('./features/unauthorized/unauthorized.component').then(
+        (m) => m.UnauthorizedComponent,
+      ),
+  },
+  {
     path: 'enrollments',
     loadComponent: () =>
       import('./features/enrollment-list/enrollment-list.component').then(
@@ -30,7 +46,7 @@ export const routes: Routes = [
       import('./features/instructor-dashboard/instructor-dashboard.component').then(
         (m) => m.InstructorDashboardComponent,
       ),
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard('Instructor')],
   },
   {
     path: 'courses/:id',

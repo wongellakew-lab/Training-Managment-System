@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,17 +11,14 @@ namespace TmsApi.Api.Controllers;
 
 [ApiController]
 [Route("api/courses")]
+[Route("api/[controller]")]
+[Authorize(Roles = "Instructor,Admin")]
 [Tags("Courses")]
 [Produces("application/json")]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 public class CourseController(ICourseService CourseService, LinkGenerator linkGenerator) : ControllerBase
 {
-    // [HttpGet]
-    // public async Task<IActionResult> GetCourse()
-    // {
-    //     return Ok(await CourseService.GetAllCourseAsync());
-    // }
-
+    [AllowAnonymous]
     [HttpGet("{id:int}", Name = nameof(GetCourseById))]
     [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -80,6 +78,7 @@ public class CourseController(ICourseService CourseService, LinkGenerator linkGe
         return CreatedAtAction(nameof(GetCourseById), new { id = NewCourse.Id }, NewCourse);
     }
 
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<CourseResponseDto>), StatusCodes.Status200OK)]
     [EndpointSummary("List courses with Pagination")]
@@ -89,6 +88,31 @@ public class CourseController(ICourseService CourseService, LinkGenerator linkGe
     {
         var result = await CourseService.GetCoursesAsync(request, ct);
         return Ok(result);
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCourse(
+        int id,
+        [FromBody] UpdateCourseDto dto,
+        [FromServices] TmsDbContext context,
+        [FromServices] IAuthorizationService authorizationService,
+        CancellationToken ct = default)
+    {
+        var course = await context.Courses.FindAsync([id], ct);
+        if (course == null) return NotFound();
+
+        var authResult = await authorizationService.AuthorizeAsync(User, course, "CanEditCourse");
+        if (!authResult.Succeeded)
+        {
+            return Forbid(); // 403 Forbidden when caller doesn't own the resource
+        }
+
+        course.Title = dto.Title;
+        await context.SaveChangesAsync(ct);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]

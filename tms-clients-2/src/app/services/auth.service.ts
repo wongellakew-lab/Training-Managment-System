@@ -57,12 +57,19 @@ export class AuthService {
 
   private readonly authBaseUrl = '/api/auth';
 
+  private accessToken = signal<string | null>(null);
   readonly currentUser = signal<TmsUser | null>(this.getStoredUser());
   readonly isLoading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
-  readonly userRoles = computed(() => this.currentUser()?.roles ?? []);
+  readonly userRoles = computed(() => {
+    const user = this.currentUser();
+    if (!user) return [];
+    if (user.roles && user.roles.length > 0) return user.roles;
+    if (user.role) return [user.role];
+    return [];
+  });
   readonly userRole = computed(() => {
     const user = this.currentUser();
     if (!user) return '';
@@ -75,7 +82,7 @@ export class AuthService {
   readonly instructorId = computed(() => this.currentUser()?.instructorId ?? null);
   readonly isStudent = computed(() => this.userRoles().includes('Student') || !!this.studentId());
   readonly isInstructor = computed(() => this.userRoles().includes('Instructor') || !!this.instructorId());
-  readonly isAdmin = computed(() => this.userRoles().includes('Admin'));
+  readonly isAdmin = computed(() => this.userRoles().includes('Admin') || this.currentUser()?.role === 'Admin');
 
   constructor() {
     if (this.currentUser()) {
@@ -83,9 +90,19 @@ export class AuthService {
     }
   }
 
+  getAccessToken(): string | null {
+    return this.accessToken();
+  }
+
   hasRole(role: string): boolean {
+    const user = this.currentUser();
     const roles = this.userRoles();
-    return roles.includes(role) || roles.includes('Admin');
+    return (
+      user?.role === role ||
+      roles.includes(role) ||
+      user?.role === 'Admin' ||
+      roles.includes('Admin')
+    );
   }
 
   async login(credentials: LoginRequest): Promise<TmsUser> {
@@ -117,6 +134,30 @@ export class AuthService {
         studentId: response.studentId ?? null,
         instructorId: response.instructorId ?? null,
       };
+
+      if (response.accessToken) {
+        this.accessToken.set(response.accessToken);
+        try {
+          const parts = response.accessToken.split('.');
+          if (parts.length > 1) {
+            const payload = JSON.parse(atob(parts[1]));
+            const jwtRole =
+              payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+              payload.role;
+            if (jwtRole) {
+              user.role = Array.isArray(jwtRole) ? jwtRole[0] : jwtRole;
+              user.roles = Array.isArray(jwtRole) ? jwtRole : [jwtRole];
+            }
+            if (payload.email || payload.sub) {
+              user.email = payload.email || payload.sub;
+            }
+            if (payload.name) {
+              user.displayName = payload.name;
+            }
+          }
+        } catch {
+        }
+      }
 
       this.setUser(user);
       return user;
@@ -166,6 +207,7 @@ export class AuthService {
   }
 
   logout(): void {
+    this.accessToken.set(null);
     this.currentUser.set(null);
     this.errorMessage.set(null);
     try {
