@@ -12,6 +12,14 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadComponent: () =>
+      import('./features/instructor-dashboard/instructor-dashboard.component').then(
+        (m) => m.InstructorDashboardComponent,
+      ),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'student-dashboard',
+    loadComponent: () =>
       import('./features/student-dashboard/student-dashboard.component').then(
         (m) => m.StudentDashboardComponent,
       ),
@@ -47,6 +55,14 @@ export const routes: Routes = [
         (m) => m.InstructorDashboardComponent,
       ),
     canActivate: [authGuard, roleGuard('Instructor')],
+  },
+  {
+    path: 'command-center',
+    loadComponent: () =>
+      import('./features/instructor-dashboard/instructor-dashboard.component').then(
+        (m) => m.InstructorDashboardComponent,
+      ),
+    canActivate: [authGuard],
   },
   {
     path: 'courses/:id',

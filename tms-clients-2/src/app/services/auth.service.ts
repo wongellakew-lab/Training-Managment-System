@@ -239,11 +239,13 @@ export class AuthService {
       };
       this.setUser(user);
       return true;
-    } catch {
-      this.currentUser.set(null);
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch {
+    } catch (err: any) {
+      if (err?.status === 401 || err?.status === 403) {
+        this.currentUser.set(null);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {
+        }
       }
       return false;
     }
